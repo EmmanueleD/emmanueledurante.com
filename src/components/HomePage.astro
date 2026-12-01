@@ -37,7 +37,7 @@ const currentYear = new Date().getFullYear();
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} lang={lang} pageWorks={projects.map((project) => ({ name: project.title, description: project.description }))}>
-  <header class="masthead">
+  <header class="masthead" id="top">
     <div class="frame masthead__inner">
       <a class="wordmark" href="#top">
         <img class="wordmark__mark" src="/brand-mark.svg?v=7" alt="" width="40" height="40" />
@@ -58,15 +58,16 @@ const currentYear = new Date().getFullYear();
   </header>
 
   <main id="main-content">
-    <section class="poster" id="top" aria-labelledby="hero-heading">
+    <section class="poster" aria-labelledby="hero-heading">
       <div class="frame poster__grid">
         <div class="poster__content">
-          <h1 id="hero-heading"><span>{copy('hero_heading_first', labels.heroHeadingFirst)}</span><span>{copy('hero_heading_second', labels.heroHeadingSecond)}</span></h1>
+          <p class="poster__eyebrow">{labels.heroFolio}</p>
+          <h1 id="hero-heading"><span>{copy('hero_heading_first', labels.heroHeadingFirst)}</span><span>{copy('hero_heading_second', labels.heroHeadingSecond).replace(/\.$/, '')}{copy('hero_heading_second', labels.heroHeadingSecond).endsWith('.') && <span class="poster__dot">.</span>}</span></h1>
           <div class="poster__bottom">
             <p>{copy('hero_intro', site.hero.introduction)}</p>
             <div class="poster__actions">
-              <a class="action-primary" href="#work">{labels.viewWork}</a>
-              <a class="action-secondary" href="#contact">{labels.contactMe}</a>
+              <a class="action-primary" href="#contact">{labels.headerContact}<span aria-hidden="true">↗</span></a>
+              <a class="action-secondary" href="#work">{labels.viewWork} <span aria-hidden="true">↓</span></a>
             </div>
           </div>
         </div>
@@ -87,7 +88,7 @@ const currentYear = new Date().getFullYear();
           </div>
           <figcaption><span>Emmanuele Durante</span><span>{labels.basedIn}</span></figcaption>
         </figure>
-        <p class="poster__folio">{labels.heroFolio}</p>
+        <p class="poster__folio"><span>{labels.heroFolio}</span><span>Portfolio / {currentYear}</span></p>
       </div>
     </section>
 
@@ -178,4 +179,15 @@ const currentYear = new Date().getFullYear();
       <a href="#top">{labels.backToTop}</a>
     </div>
   </footer>
+  <a href="#top" class="back-to-top" aria-label={labels.backToTop} hidden><span aria-hidden="true">↑</span></a>
+  <script>
+    const topLink = document.querySelector<HTMLAnchorElement>('.back-to-top');
+    const hero = document.querySelector<HTMLElement>('.poster');
+    if (topLink && hero) {
+      const update = () => { topLink.hidden = hero.getBoundingClientRect().bottom > 0; };
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+    }
+  </script>
 </BaseLayout>

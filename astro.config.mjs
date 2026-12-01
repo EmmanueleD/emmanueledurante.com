@@ -5,19 +5,19 @@ export default defineConfig({
   // Download during build; browsers fetch these fonts from our own domain.
   fonts: [
     {
-      name: 'Radio Canada Big',
-      cssVariable: '--local-radio-canada-big',
+      name: 'Instrument Sans',
+      cssVariable: '--local-instrument-sans',
       provider: fontProviders.google(),
-      weights: [400, 700],
+      weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       formats: ['woff2'],
     },
     {
-      name: 'Radio Canada',
-      cssVariable: '--local-radio-canada',
+      name: 'Geist Mono',
+      cssVariable: '--local-geist-mono',
       provider: fontProviders.google(),
-      weights: [400, 500],
+      weights: [400],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       formats: ['woff2'],
