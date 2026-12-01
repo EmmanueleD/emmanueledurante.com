@@ -108,6 +108,7 @@ const moving = clients.length >= 4;
     if (!duplicate) continue;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     const pauseButton = section.querySelector<HTMLButtonElement>('[data-client-pause]');
     let offset = 0;
     let lastFrame = 0;
@@ -124,7 +125,10 @@ const moving = clients.length >= 4;
       if (!lastFrame) lastFrame = time;
       const elapsed = Math.min((time - lastFrame) / 1000, 0.06);
       lastFrame = time;
-      if (!paused && !reducedMotion.matches && !document.hidden && !original.matches(':focus-within') && !section.matches(':hover')) {
+      // Touch browsers can retain a synthetic :hover state after a tap.
+      const pointerPaused = supportsHover.matches && section.matches(':hover');
+      const keyboardPaused = Boolean(original.querySelector(':focus-visible'));
+      if (!paused && !reducedMotion.matches && !document.hidden && !keyboardPaused && !pointerPaused) {
         offset += 25 * elapsed;
         render();
       }
