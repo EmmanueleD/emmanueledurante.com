@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Emmanuele Durante">
-  <rect width="256" height="256" fill="#13294B"/>
-  <path d="M50 28H128A88 100 0 0 1 128 228H50Z" fill="#FFFFFF"/>
-  <path d="M17 108H242V147H17Z" fill="#00A7E1"/>
+  <rect width="256" height="256" fill="#102C32"/>
+  <path d="M50 28H128A88 100 0 0 1 128 228H50Z" fill="#E1EBEA"/>
+  <path d="M17 108H242V147H17Z" fill="#E34B39"/>
 </svg>
