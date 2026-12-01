@@ -39,7 +39,13 @@ jobs:
             echo 'Unexpected SEO test title' >&2
             exit 1
           fi
-          if grep -q 'id="clients"' dist/it/index.html; then
-            echo 'Client logo section should remain hidden at launch' >&2
-            exit 1
-          fi
+          for page in dist/index.html dist/it/index.html dist/es/index.html; do
+            if grep -q 'id="clients"' "$page"; then
+              grep -q 'data-client-original' "$page"
+              grep -q 'data-logo-label' "$page"
+              if grep -Eq 'data-client-step|class="clients__all"|class="clients__placeholder"' "$page"; then
+                echo "Unexpected manual controls or logo placeholders in $page" >&2
+                exit 1
+              fi
+            fi
+          done
