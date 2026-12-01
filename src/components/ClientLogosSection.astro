@@ -7,7 +7,8 @@ interface Props {
   clients: readonly ClientLogo[];
 }
 
-const { lang, clients } = Astro.props;
+const { lang } = Astro.props;
+const clients = Astro.props.clients.filter((client) => Boolean(client.logoSrc));
 const labels = {
   en: {
     title: 'Clients & collaborations',
@@ -59,17 +60,17 @@ const moving = clients.length >= 4;
       <div class="clients__track" data-client-track>
         <ul class="clients__logos" data-client-original>
           {clients.map((client) => (
-            <li>
+            <li data-client-item={client.id}>
               {client.website ? (
                 <a href={client.website} target="_blank" rel="noopener noreferrer" aria-label={client.name}>
                   {client.logoSrc
                     ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                    : <span class="clients__placeholder">{client.name}</span>}
+                    : null}
                 </a>
               ) : (
                 client.logoSrc
                   ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                  : <span class="clients__placeholder">{client.name}</span>
+                  : null
               )}
             </li>
           ))}
@@ -77,17 +78,17 @@ const moving = clients.length >= 4;
         {moving && (
           <ul class="clients__logos" aria-hidden="true">
             {clients.map((client) => (
-              <li>
+              <li data-client-item={client.id}>
                 {client.website ? (
                   <a href={client.website} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-label={client.name}>
                     {client.logoSrc
                       ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                      : <span class="clients__placeholder">{client.name}</span>}
+                      : null}
                   </a>
                 ) : (
                   client.logoSrc
                     ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                    : <span class="clients__placeholder">{client.name}</span>
+                    : null
                 )}
               </li>
             ))}
@@ -97,20 +98,20 @@ const moving = clients.length >= 4;
     </div>
     <div class="frame clients__accessibility">
       <details class="clients__all">
-        <summary>{labels.all} ({clients.length})</summary>
+        <summary>{labels.all}</summary>
         <ul class="clients__all-list" aria-label={labels.hideAll}>
           {clients.map((client) => (
-            <li>
+            <li data-client-item={client.id}>
               {client.website ? (
                 <a href={client.website} target="_blank" rel="noopener noreferrer">
                   {client.logoSrc
                     ? <img src={client.logoSrc} data-logo-label={client.name} alt={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                    : <span class="clients__placeholder">{client.name}</span>}
+                    : null}
                 </a>
               ) : (
                 client.logoSrc
                   ? <img src={client.logoSrc} data-logo-label={client.name} alt={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                  : <span class="clients__placeholder">{client.name}</span>
+                  : null
               )}
               {client.logoSrc && <span class="clients__all-name">{client.name}</span>}
             </li>
@@ -130,17 +131,18 @@ const moving = clients.length >= 4;
     const original = section.querySelector<HTMLElement>('[data-client-original]');
     if (!track || !original) continue;
 
-    // Remote assets may expire or forbid hotlinks. Preserve the verified brand
-    // name rather than showing a broken image or an unrelated substitute.
+    // Hide every occurrence of a failed logo, never replace it with text.
+    const hideFailedLogo = (image: HTMLImageElement) => {
+      const id = image.closest<HTMLElement>('[data-client-item]')?.dataset.clientItem;
+      if (!id) return;
+      for (const item of section.querySelectorAll<HTMLElement>('[data-client-item]')) {
+        if (item.dataset.clientItem === id) item.hidden = true;
+      }
+      if (!original.querySelector('[data-client-item]:not([hidden])')) section.hidden = true;
+    };
     for (const image of section.querySelectorAll<HTMLImageElement>('img[data-logo-label]')) {
-      const showFallback = () => {
-        const replacement = document.createElement('span');
-        replacement.className = 'clients__placeholder';
-        replacement.textContent = image.dataset.logoLabel || image.alt;
-        image.replaceWith(replacement);
-      };
-      image.addEventListener('error', showFallback, { once: true });
-      if (image.complete && image.naturalWidth === 0) showFallback();
+      image.addEventListener('error', () => hideFailedLogo(image), { once: true });
+      if (image.complete && image.naturalWidth === 0) hideFailedLogo(image);
     }
 
     const duplicate = original.nextElementSibling;
@@ -173,7 +175,7 @@ const moving = clients.length >= 4;
 
     for (const button of section.querySelectorAll<HTMLButtonElement>('[data-client-step]')) {
       button.addEventListener('click', () => {
-        const firstLogo = original.querySelector<HTMLElement>('li');
+        const firstLogo = original.querySelector<HTMLElement>('li:not([hidden])');
         if (!firstLogo) return;
         const gap = parseFloat(getComputedStyle(original).columnGap) || 0;
         offset += Number(button.dataset.clientStep) * (firstLogo.getBoundingClientRect().width + gap);
