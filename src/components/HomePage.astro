@@ -21,9 +21,16 @@ const cms = await loadPortfolioCms();
 const copy = makeCopyReader(cms.copy, lang);
 const projects = visibleProjects(cms.projects, lang) ?? site.projects;
 const services = visibleServices(cms.services, lang) ?? site.services;
-const clients = visibleClients(cms.clients) ?? getVisibleClientLogos();
-// Launch scope: keep the client logos implemented and populated, but hidden until approved.
-const showClientLogos = false;
+// Publish only brands with a real logo; honor CMS visibility when available.
+const knownLogos = getVisibleClientLogos().filter((client) => Boolean(client.logoSrc));
+const cmsClients = visibleClients(cms.clients);
+const clients = (cmsClients ?? knownLogos)
+  .map((client) => {
+    const known = knownLogos.find((item) => item.id === client.id || item.name.toLowerCase() === client.name.toLowerCase());
+    return known ? { ...client, logoSrc: client.logoSrc || known.logoSrc } : client;
+  })
+  .filter((client) => Boolean(client.logoSrc));
+const showClientLogos = clients.length > 0;
 const testimonials = approvedTestimonials(cms.testimonials);
 const expertise = copy('expertise_technologies', site.expertise.technologies.join(', '))
   .split(',').map((tag) => tag.trim()).filter(Boolean);
