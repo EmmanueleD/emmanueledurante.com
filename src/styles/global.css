@@ -319,3 +319,15 @@ h1, h2, h3, .masthead { color: var(--color-ink); }
   .poster__folio { display: flex; font-size: 11px; }
   .back-to-top { right: 15px; bottom: 15px; }
 }
+
+/* Automatic logo rail: only a discreet pause control, no arrows or directory. */
+.clients__heading { align-items: center; }
+.clients__heading .clients__pause { margin-left: auto; }
+.clients__logos a:hover img { filter: grayscale(1); }
+.clients__marquee--static, .clients__marquee:not(.clients__marquee--moving) { overflow-x: auto; }
+.clients__marquee--static .clients__logos[aria-hidden="true"] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .clients__marquee { overflow-x: auto; }
+  .clients__track { transform: none !important; }
+  .clients__logos[aria-hidden="true"] { display: none; }
+}

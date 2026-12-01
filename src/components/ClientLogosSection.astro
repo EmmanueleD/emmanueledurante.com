@@ -13,32 +13,20 @@ const labels = {
   en: {
     title: 'Clients & collaborations',
     aria: 'Companies and brands I have worked with',
-    previous: 'Previous client',
-    next: 'Next client',
     pause: 'Pause movement',
     resume: 'Resume movement',
-    all: 'View all clients',
-    hideAll: 'Clients directory', 
   },
   it: {
     title: 'Clienti e collaborazioni',
     aria: 'Aziende e marchi con cui ho lavorato',
-    previous: 'Cliente precedente',
-    next: 'Cliente successivo',
     pause: 'Metti in pausa',
     resume: 'Riprendi movimento',
-    all: 'Vedi tutti i clienti',
-    hideAll: 'Elenco completo dei clienti',
   },
   es: {
     title: 'Clientes y colaboraciones',
     aria: 'Empresas y marcas con las que he trabajado',
-    previous: 'Cliente anterior',
-    next: 'Cliente siguiente',
     pause: 'Pausar movimiento',
     resume: 'Reanudar movimiento',
-    all: 'Ver todos los clientes',
-    hideAll: 'Lista completa de clientes',
   },
 }[lang];
 const moving = clients.length >= 4;
@@ -50,10 +38,7 @@ const moving = clients.length >= 4;
     <div class="frame clients__heading">
       <h2 id="clients-heading">{labels.title}</h2>
       {moving && (
-        <div class="clients__controls">
-          <button type="button" data-client-step="-1" aria-label={labels.previous}>←</button>
-          <button type="button" data-client-step="1" aria-label={labels.next}>→</button>
-        </div>
+        <button type="button" class="clients__pause" data-client-pause aria-pressed="false">{labels.pause}</button>
       )}
     </div>
     <div class:list={['clients__marquee', { 'clients__marquee--moving': moving }]} aria-label={labels.aria}>
@@ -64,12 +49,12 @@ const moving = clients.length >= 4;
               {client.website ? (
                 <a href={client.website} target="_blank" rel="noopener noreferrer" aria-label={client.name}>
                   {client.logoSrc
-                    ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="eager" decoding="async" referrerpolicy="no-referrer" />
                     : null}
                 </a>
               ) : (
                 client.logoSrc
-                  ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                  ? <img src={client.logoSrc} alt={client.name} data-logo-label={client.name} loading="eager" decoding="async" referrerpolicy="no-referrer" />
                   : null
               )}
             </li>
@@ -82,12 +67,12 @@ const moving = clients.length >= 4;
                 {client.website ? (
                   <a href={client.website} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-label={client.name}>
                     {client.logoSrc
-                      ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                      ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="eager" decoding="async" referrerpolicy="no-referrer" />
                       : null}
                   </a>
                 ) : (
                   client.logoSrc
-                    ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    ? <img src={client.logoSrc} alt="" data-logo-label={client.name} loading="eager" decoding="async" referrerpolicy="no-referrer" />
                     : null
                 )}
               </li>
@@ -95,32 +80,6 @@ const moving = clients.length >= 4;
           </ul>
         )}
       </div>
-    </div>
-    <div class="frame clients__accessibility">
-      <details class="clients__all">
-        <summary>{labels.all}</summary>
-        <ul class="clients__all-list" aria-label={labels.hideAll}>
-          {clients.map((client) => (
-            <li data-client-item={client.id}>
-              {client.website ? (
-                <a href={client.website} target="_blank" rel="noopener noreferrer">
-                  {client.logoSrc
-                    ? <img src={client.logoSrc} data-logo-label={client.name} alt={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                    : null}
-                </a>
-              ) : (
-                client.logoSrc
-                  ? <img src={client.logoSrc} data-logo-label={client.name} alt={client.name} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                  : null
-              )}
-              {client.logoSrc && <span class="clients__all-name">{client.name}</span>}
-            </li>
-          ))}
-        </ul>
-      </details>
-      {moving && (
-        <button type="button" class="clients__pause" data-client-pause aria-pressed="false">{labels.pause}</button>
-      )}
     </div>
   </section>
 )}
@@ -165,23 +124,26 @@ const moving = clients.length >= 4;
       if (!lastFrame) lastFrame = time;
       const elapsed = Math.min((time - lastFrame) / 1000, 0.06);
       lastFrame = time;
-      if (!paused && !reducedMotion.matches && !document.hidden) {
-        offset += 33 * elapsed;
+      if (!paused && !reducedMotion.matches && !document.hidden && !original.matches(':focus-within') && !section.matches(':hover')) {
+        offset += 25 * elapsed;
         render();
       }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-
-    for (const button of section.querySelectorAll<HTMLButtonElement>('[data-client-step]')) {
-      button.addEventListener('click', () => {
-        const firstLogo = original.querySelector<HTMLElement>('li:not([hidden])');
-        if (!firstLogo) return;
-        const gap = parseFloat(getComputedStyle(original).columnGap) || 0;
-        offset += Number(button.dataset.clientStep) * (firstLogo.getBoundingClientRect().width + gap);
-        render();
-      });
-    }
+    // Reduced-motion users can browse the static rail horizontally.
+    const rail = section.querySelector<HTMLElement>('.clients__marquee');
+    const syncMotion = () => {
+      if (reducedMotion.matches) {
+        offset = 0;
+        track.style.transform = '';
+        rail?.classList.add('clients__marquee--static');
+      } else {
+        rail?.classList.remove('clients__marquee--static');
+      }
+    };
+    reducedMotion.addEventListener('change', syncMotion);
+    syncMotion();
 
     pauseButton?.addEventListener('click', () => {
       paused = !paused;
