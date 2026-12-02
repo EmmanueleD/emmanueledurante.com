@@ -11,19 +11,19 @@ const { lang } = Astro.props;
 const clients = Astro.props.clients.filter((client) => Boolean(client.logoSrc));
 const labels = {
   en: {
-    title: 'Clients & collaborations',
+    title: 'Trusted by',
     aria: 'Companies and brands I have worked with',
     pause: 'Pause movement',
     resume: 'Resume movement',
   },
   it: {
-    title: 'Clienti e collaborazioni',
+    title: 'Brand che si sono affidati a me',
     aria: 'Aziende e marchi con cui ho lavorato',
     pause: 'Metti in pausa',
     resume: 'Riprendi movimento',
   },
   es: {
-    title: 'Clientes y colaboraciones',
+    title: 'Marcas que han confiado en mí',
     aria: 'Empresas y marcas con las que he trabajado',
     pause: 'Pausar movimiento',
     resume: 'Reanudar movimiento',
@@ -158,3 +158,16 @@ const moving = clients.length >= 4;
     });
   }
 </script>
+
+<style>
+  .clients {
+    background: #fff;
+    border: 0;
+    color: #09272D;
+  }
+  .clients__logos img,
+  .clients__logos a:hover img {
+    filter: none;
+    opacity: 1;
+  }
+</style>
