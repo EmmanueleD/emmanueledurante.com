@@ -1,34 +1,34 @@
-/* Editorial portfolio: deep petrol, neutral paper and signal red. */
+/* Industrial Petrol: warm paper, deep petrol and vermilion. */
 /* Preserve: genuine portrait, project descriptions, accessible anchors, original contact form and handlers. */
 :root {
-  --color-paper: #F5F4F0;
-  --color-paper-2: #E5E8E4;
+  --color-paper: #EFE9DC;
+  --color-paper-2: #E3DACA;
   --color-paper-3: #FFFFFF;
-  --color-ink: #09272D;
-  --color-ink-2: #243C40;
-  --color-muted: #4D5D5E;
-  --color-rule: #A2AFAD;
-  --color-primary: #C91D32;
-  --color-accent: #C91D32;
+  --color-ink: #092F33;
+  --color-ink-2: #263D3E;
+  --color-muted: #4A5D5B;
+  --color-rule: #A4A59B;
+  --color-primary: #B82F20;
+  --color-accent: #E8432D;
   --color-accent-ink: #FFFFFF;
   --color-primary-ink: #FFFFFF;
   --color-error: #B00020;
   --color-focus: var(--color-primary);
-  --color-field: #123C43;
-  --color-field-ink: #F5F4F0;
-  --color-mark: #C91D32;
-  --color-mark-ink: #09272D;
+  --color-field: #092F33;
+  --color-field-ink: #EFE9DC;
+  --color-mark: #E8432D;
+  --color-mark-ink: #092F33;
   --font-display: var(--local-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
   --font-meta: var(--local-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --color-action: #C91D32;
+  --color-action: #B82F20;
   --font-outlier: var(--font-display);
   --radius-card: 0;
   --radius-pill: 0;
   --rule-hair: 1px;
   --shadow-card: none;
   --tracking-display: -0.035em;
-  --display-weight: 650;
+  --display-weight: 700;
   --container: 1376px;
   --gutter: clamp(20px, 5vw, 72px);
   --space-1: 8px;
@@ -333,28 +333,65 @@ h1, h2, h3, .masthead { color: var(--color-ink); }
 :focus-visible { outline-color: var(--color-focus); }
 .capabilities :focus-visible { outline-color: var(--color-primary); }
 
-/* High-contrast editorial direction: dark petrol hero, hard edges and signal red. */
+
+/* Industrial Petrol — a typographic poster, not a software dashboard. */
+.masthead { border-bottom: 0; }
+.masthead__contact { font-weight: 700; border-bottom-color: var(--color-action); }
 .poster {
-  --color-paper: #09272D;
-  --color-ink: #F5F4F0;
-  --color-ink-2: #E1E9E6;
-  --color-muted: #C0CFCC;
-  --color-primary: #FF655F;
-  --color-accent: #FF655F;
-  --color-focus: #FF655F;
+  --color-paper: #092F33;
+  --color-ink: #EFE9DC;
+  --color-ink-2: #EFE9DC;
+  --color-muted: #CBD3CA;
+  --color-primary: #FF8069;
+  --color-accent: #E8432D;
+  --color-focus: #FF8069;
   background: var(--color-paper);
 }
-.poster__grid { padding-block: clamp(52px,7vw,100px) clamp(48px,6vw,88px); }
-.poster h1 { font-weight: 700; }
-.poster__eyebrow { font-weight: 500; }
-.action-primary,.contact-form button { font-weight: 650; }
-.poster .action-primary:hover { background: var(--color-ink); color: var(--color-paper); }
-.masthead__contact { font-weight: 700; }
-.projects h2,.capabilities h2,.profile h2,.contact h2 { font-weight: 650; }
-.clients__heading h2,.testimonials__heading h2 { font-weight: 650; }
-.capabilities { --color-primary: #FF655F; --color-focus: #FF655F; }
-.projects .project-index__item { border-bottom-color: var(--color-rule); }
-.clients { border-top: 3px solid var(--color-accent); }
+.poster__grid {
+  grid-template-columns: minmax(0,1.4fr) minmax(0,.88fr);
+  column-gap: clamp(24px,4vw,70px);
+  padding-block: clamp(56px,8vw,112px) clamp(56px,7vw,100px);
+}
+.poster__content { position: relative; z-index: 1; }
+.poster__eyebrow { font-weight: 400; letter-spacing: .1em; }
+.poster__eyebrow::before { background: var(--color-accent); width: 14px; height: 14px; flex-basis: 14px; }
+.poster h1 { font-size: clamp(56px,9vw,142px); font-weight: 700; letter-spacing: -.075em; line-height: .87; }
+.poster h1 > span:nth-child(2), .poster h1 .poster__dot { color: var(--color-accent); }
+.poster__bottom { margin-top: clamp(28px,4vw,56px); }
+.poster__actions { gap: 24px; }
+.action-primary,.contact-form button { font-weight: 700; }
+.poster .action-primary { background: #EFE9DC; color: #092F33; }
+.poster .action-primary:hover { background: #FF8069; color: #092F33; }
+.poster .action-secondary:hover { text-decoration-color: #FF8069; }
+.poster__image { position: relative; max-width: 520px; padding: 0; }
+.portrait-print {
+  aspect-ratio: 1122 / 1402;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: 12px 0 0 var(--color-accent);
+}
+.portrait-print img { filter: none; object-position: center; }
+.poster__image figcaption { margin-top: 16px; }
+.clients { background: #FFFFFF; border-top: 0; border-bottom: 1px solid var(--color-rule); }
+.projects h2,.capabilities h2,.profile h2,.contact h2 { font-weight: 700; letter-spacing: -.06em; }
+.projects h2 { font-size: clamp(52px,7vw,110px); }
+.project-index { counter-reset: work; }
+.project-index__item { counter-increment: work; border-bottom: 1px solid var(--color-ink); }
+.project-index__item:first-child { border-top-color: var(--color-ink); }
+.project-index__lead::before { content: counter(work, decimal-leading-zero); display: block; color: var(--color-action); font: 400 14px/1 var(--font-meta); margin-bottom: 16px; }
+.project-index h3 { font-weight: 700; }
+.clients__heading h2,.testimonials__heading h2 { font-weight: 700; }
+.capabilities { --color-primary: #FF8069; --color-focus: #FF8069; }
+.capabilities__header { border-top: 14px solid var(--color-accent); padding-top: 24px; }
+.capabilities__list > li { border-top-color: #829A92; }
+.contact { border-top: 14px solid var(--color-accent); }
+.back-to-top { background: #092F33; box-shadow: none; }
+@media (max-width: 1080px) {
+  .poster h1 { font-size: clamp(52px,8.5vw,100px); }
+}
 @media (max-width: 760px) {
-  .poster__grid { padding-block: 36px 44px; }
+  .poster__grid { padding-block: 42px 44px; gap: 40px; }
+  .poster h1 { font-size: clamp(48px,13vw,90px); }
+  .poster__image { width: min(calc(100% - 8px),400px); margin-left: 0; }
+  .portrait-print { box-shadow: 8px 0 0 var(--color-accent); }
 }
