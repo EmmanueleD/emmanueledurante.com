@@ -30,7 +30,9 @@ const clients = (cmsClients ?? knownLogos)
     return known ? { ...client, logoSrc: client.logoSrc || known.logoSrc } : client;
   })
   .filter((client) => Boolean(client.logoSrc));
-const showClientLogos = clients.length > 0;
+// Temporarily disable the public logo carousel without removing its content.
+const clientLogosEnabled: boolean = false;
+const showClientLogos = clientLogosEnabled && clients.length > 0;
 const testimonials = approvedTestimonials(cms.testimonials);
 const expertise = copy('expertise_technologies', site.expertise.technologies.join(', '))
   .split(',').map((tag) => tag.trim()).filter(Boolean);
